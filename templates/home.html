@@ -1,115 +1,149 @@
-{%extends 'base.html' %} 
-{%block content%}
-{%for post in featured_posts%} 
+{% extends 'base.html' %}
+{% block content %}
+
+{% for post in featured_posts %}
 {% if forloop.first %}
-<div
-  class="sans-serif p-3 p-md-5 text-white rounded bg-dark"
-  style="background-image: url('{{ post.featured_img.url }}'); background-blend-mode: overlay;background-size:cover;"
+<section
+  class="hero-featured p-4 p-md-5 text-white mb-4"
+  {% if post.featured_img %}style="background-image: url('{{ post.featured_img.url }}');"{% endif %}
 >
-  <div class="col-md-8 px-0">
+  <div class="col-md-8 px-0 hero-featured-content">
     {% if post.slug %}
-    <a href="{% url 'blog' post.slug %}" class="text-white font-weight-bold">
-      <h1 class="display-5 text-white">{{ post.title }}</h1>
+    <a href="{% url 'blog' post.slug %}">
+      <h1 class="display-4 mb-3">{{ post.title }}</h1>
     </a>
     {% else %}
-    <h1 class="display-5 text-white">{{ post.title }}</h1>
+    <h1 class="display-4 mb-3">{{ post.title }}</h1>
     {% endif %}
     <p class="lead my-3">{{ post.short_description }}</p>
 
+    {% if post.slug %}
     <p class="lead mb-0">
-      {% if post.slug %}
-      <a href="{% url 'blog' post.slug %}" class="text-white font-weight-bold">
-        Continue reading...
+      <a href="{% url 'blog' post.slug %}" class="text-warning font-weight-bold">
+        Continue reading &rarr;
       </a>
-      {% endif %}
     </p>
+    {% endif %}
   </div>
-</div>
-{%endif%}
-{%endfor%}
+</section>
+{% endif %}
+{% endfor %}
 
 <!-- Featured Posts -->
-<div class="text-center my-3 ml-3 text-uppercase font-weight-bold">
-  <h3 class="fw-bold text-uppercase mb-2">Featured Posts</h3>
-  <p class="text-muted">Discover our latest and most popular articles</p>
+<div class="text-center my-4">
+  <h3 class="section-heading text-uppercase">Featured Posts</h3>
+  <p class="text-muted mb-0">Discover our latest and most popular articles</p>
 </div>
-<div class="row mb-2">
-  {%for post in featured_posts%} {% if not forloop.first %}
+
+<div class="row mb-3">
+  {% for post in featured_posts %}
+  {% if not forloop.first %}
   <div class="col-md-6 mb-4">
     <div class="card post-card h-100">
+      {% if post.featured_img %}
+      <a href="{% url 'blog' post.slug %}">
+        <img
+          src="{{ post.featured_img.url }}"
+          alt="{{ post.title }}"
+          class="card-img-top"
+        />
+      </a>
+      {% endif %}
       <div class="card-body">
-        <a
-          href="{% url 'blog' post.slug %}"
-          class="text-white font-weight-bold"
-          ><h3 class="display-5">{{post.title}}</h3>
+        <a href="{% url 'blog' post.slug %}">
+          <h3>{{ post.title }}</h3>
         </a>
-        <small class="text-muted">
-          {{post.created_at|timesince}} ago | {{post.author}}
+        <small class="text-muted mb-2">
+          {{ post.created_at|timesince }} ago &middot; {{ post.author }}
         </small>
-        <p class="card-text mt-2">
-          {{post.short_description|truncatewords:20}}
+        <p class="card-text mb-0">
+          {{ post.short_description|truncatewords:20 }}
         </p>
       </div>
     </div>
   </div>
-  {% endif %} {% endfor %}
+  {% endif %}
+  {% endfor %}
 </div>
 
 <!-- Recent Posts -->
-<div class="row flex">
-  <h3 class="fw-bold text-uppercase mr-5 p-1">Recent Posts</h3>
-  <a class="btn btn-primary float-right " style="height: 40px;width:100px;float: right;;" href="{%url 'add_post'%}">Add Post</a>
+<div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+  <h3 class="section-heading text-uppercase mb-0">Recent Posts</h3>
+  {% if perms.blogs.add_blog %}
+  <a class="btn btn-primary btn-sm px-3 py-2" href="{% url 'add_post' %}">
+    <i class="fa-solid fa-plus mr-1"></i> Add Post
+  </a>
+  {% endif %}
 </div>
-<main role="main" class="container p-2">
-  <div class="row">
-    <div class="col-md-8 blog-main">
-      {% for post in posts %}
-      <div class="blog-post">
-        <div class="card recent-card mb-3">
-          <div class="card-body">
-            <a
-              href="{% url 'blog' post.slug %}"
-              class="text-white font-weight-bold"
-              ><img src="{{ post.featured_img.url }}"
-     alt="{{ post.title }}"
-     class="img-fluid"
-     style="width: 50%; height: 200px; object-fit: cover;">
-     </a>
-            <a
-              href="{% url 'blog' post.slug %}"
-              class="text-white font-weight-bold"
-              ><h5 class="display-5">{{post.title}}</h5>
-            </a>
-            <small class="text-muted">
-              {{ post.created_at|timesince }} ago | {{ post.author }}
-            </small>
 
-            <p class="mt-2">{{ post.short_description|truncatewords:20 }}</p>
+<main role="main">
+  <div class="row">
+    <div class="col-lg-8 blog-main">
+      {% for post in posts %}
+      <article class="blog-post">
+        <div class="card recent-card">
+          <div class="row no-gutters align-items-stretch">
+            {% if post.featured_img %}
+            <div class="col-md-5">
+              <a href="{% url 'blog' post.slug %}" class="d-block h-100">
+                <img
+                  src="{{ post.featured_img.url }}"
+                  alt="{{ post.title }}"
+                  class="recent-card-img"
+                />
+              </a>
+            </div>
+            {% endif %}
+            <div class="{% if post.featured_img %}col-md-7{% else %}col-12{% endif %}">
+              <div class="card-body">
+                <a href="{% url 'blog' post.slug %}">
+                  <h3>{{ post.title }}</h3>
+                </a>
+                <small class="text-muted d-block mb-2">
+                  {{ post.created_at|timesince }} ago &middot; {{ post.author }}
+                </small>
+                <p class="mb-2">{{ post.short_description|truncatewords:20 }}</p>
+                <a
+                  href="{% url 'blog' post.slug %}"
+                  class="small font-weight-bold text-primary"
+                >
+                  Read article &rarr;
+                </a>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      </article>
       {% empty %}
-      <p>No recent posts available.</p>
+      <p class="text-muted">No recent posts available.</p>
       {% endfor %}
     </div>
 
-    <aside class="col-md-4 blog-sidebar">
-      <div class="p-4 mb-3 bg-light rounded">
-        <h4 class="font-italic">About Admin</h4>
-        <p class="mb-0">
+    <aside class="col-lg-4 blog-sidebar mt-4 mt-lg-0">
+      <div class="sidebar-box">
+        <h4>About Admin</h4>
+        <p class="text-muted mb-0">
           I'm Ranjit Kumar, a Computer Science Engineering student passionate about Python, web development, and Artificial Intelligence. I enjoy building projects, exploring new technologies, and continuously improving my skills.
         </p>
       </div>
 
-      <div class="p-3">
-        <h4 class="font-italic">Follow Us</h4>
-        <ol class="list-unstyled">
-          <li><a href="https://github.com/ranjitachari5" target="_blank">GitHub</a></li>
-          <li><a href="https://www.linkedin.com/in/ranjit-kumar-a-3a7785335/" target="_blank">LinkedIn</a></li>
+      <div class="sidebar-box">
+        <h4>Follow Us</h4>
+        <ol class="list-unstyled mb-0">
+          <li class="mb-1">
+            <a href="https://github.com/ranjitachari5" target="_blank" rel="noopener noreferrer">
+              <i class="fa-brands fa-github mr-2"></i>GitHub
+            </a>
+          </li>
+          <li>
+            <a href="https://www.linkedin.com/in/ranjit-kumar-a-3a7785335/" target="_blank" rel="noopener noreferrer">
+              <i class="fa-brands fa-linkedin mr-2"></i>LinkedIn
+            </a>
+          </li>
         </ol>
       </div>
     </aside>
   </div>
 </main>
 
-{%endblock%}
+{% endblock %}

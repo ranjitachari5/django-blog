@@ -2,17 +2,17 @@
 {% load static %}
 
 {% block content %}
-<main role="main" class="container px-0">
+<main role="main" class="mt-2">
   <div class="row">
 
     <!-- Single blog post -->
-    <div class="col-md-8 single_blog-main">
-      <article class="single_blog-post">
-        <h2 class="single_blog-post-title">{{ single_blog.title }}</h2>
+    <div class="col-lg-8 single_blog-main">
+      <article class="single_blog-post bg-white p-3 p-md-4 rounded border">
+        <h1 class="single_blog-post-title">{{ single_blog.title }}</h1>
 
         <p class="single_blog-post-meta text-muted">
           {{ single_blog.created_at|date:"F j, Y" }}
-          {% if single_blog.author %}by {{ single_blog.author }}{% endif %}
+          {% if single_blog.author %} &middot; by {{ single_blog.author }}{% endif %}
           {% if single_blog.category %}
             &middot;
             <a href="{% url 'category' single_blog.category.id %}">{{ single_blog.category }}</a>
@@ -33,37 +33,40 @@
 
       <!-- Comments -->
       <section class="mt-5">
-        <h4 class="text-dark">Comments ({{ comments_count }})</h4>
+        <h4 class="text-dark mb-3">Comments ({{ comments_count }})</h4>
 
         {% for comment in comments %}
           <div class="card mb-3">
             <div class="card-body">
-              <h6 class="float-right text-dark">{{ comment.created_at|timesince }} ago</h6>
+              <div class="d-flex justify-content-between align-items-center flex-wrap mb-2">
+                <span class="badge badge-light text-dark px-2 py-1" style="font-size: 0.95rem;">
+                  {{ comment.user }}
+                </span>
+                <small class="text-muted">{{ comment.created_at|timesince }} ago</small>
+              </div>
 
-              <h4 class="mb-2">
-                <span class="badge bg-light text-dark">{{ comment.user }}</span>
-              </h4>
-
-              <p class="card-text p-2" style="font-family: sans-serif;">{{ comment.comment|linebreaksbr }}</p>
+              <p class="card-text mb-1">{{ comment.comment|linebreaksbr }}</p>
 
               {% if request.user == comment.user or perms.blogs.delete_comment %}
-                <form method="post" action="{% url 'delete_comment' comment.id %}" class="float-right">
-                  {% csrf_token %}
-                  <button type="submit" class="btn btn-link text-danger p-0" aria-label="Delete comment">
-                    <i class="fa-regular fa-trash-can"></i>
-                  </button>
-                </form>
+                <div class="text-right">
+                  <form method="post" action="{% url 'delete_comment' comment.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-link text-danger p-0" aria-label="Delete comment">
+                      <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                  </form>
+                </div>
               {% endif %}
             </div>
           </div>
         {% empty %}
-          <p>No comments yet.</p>
+          <p class="text-muted">No comments yet.</p>
         {% endfor %}
 
         {% if request.user.is_authenticated %}
           <form method="post" action="{% url 'blog' single_blog.slug %}" class="mt-4">
             {% csrf_token %}
-            <textarea name="comment" rows="5" class="form-control"
+            <textarea name="comment" rows="4" class="form-control"
                       placeholder="Write your comment..." required></textarea>
             <button type="submit" class="btn btn-primary mt-2">Comment</button>
           </form>
@@ -72,25 +75,27 @@
         {% endif %}
       </section>
 
-      <nav class="single_blog-pagination mt-4">
+      <nav class="single_blog-pagination mt-4 mb-3">
         <a class="btn btn-outline-primary" href="/">&larr; Back to all blogs</a>
       </nav>
     </div>
 
     <!-- Sidebar -->
-    <aside class="col-md-4 blog-sidebar">
-      <div class="p-3 mb-3 bg-light rounded">
-        <h4 class="font-italic">About</h4>
-        <p class="mb-0">
+    <aside class="col-lg-4 blog-sidebar mt-4 mt-lg-0">
+      <div class="sidebar-box">
+        <h4>About</h4>
+        <p class="text-muted mb-0">
           Welcome to Django Blog. Read, learn and share ideas on web development.
         </p>
       </div>
 
-      <div class="p-3">
-        <h4 class="font-italic">Categories</h4>
+      <div class="sidebar-box">
+        <h4>Categories</h4>
         <ol class="list-unstyled mb-0">
           {% for category in categories %}
-            <li><a href="{% url 'category' category.id %}">{{ category }}</a></li>
+            <li class="mb-1">
+              <a href="{% url 'category' category.id %}">{{ category }}</a>
+            </li>
           {% endfor %}
         </ol>
       </div>

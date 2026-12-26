@@ -1,45 +1,51 @@
-{% extends 'base.html'%} 
-{%block content%}
-<div class="row">
-  {% include 'dashboards/sidebar.html'%}
+{% extends 'base.html' %}
+{% block content %}
+<div class="row mt-2">
+  {% include 'dashboards/sidebar.html' %}
   <div class="col-md-9">
-    {%if perms.blogs.view_category%}
-    <h2>ALL CATEGORIES</h2>
-    <a href="{%url 'add_category' %}" class="btn btn-dark float-right text-white m-1">Add New</a>
-    <table class="table table-hover">
-      <thead>
-        <tr>
-          <th scope="col">#</th>
-          <th scope="col">Category</th>
-          <th scope="col">Created</th>
-          <th scope="col">Updated</th>
-          <th scope="col">Action</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for category in categories %}
-        <tr>
-          <th scope="row">{{ forloop.counter }}</th>
-          <td>{{ category.category_name }}</td>
-          <td>{{ category.created_at|date:"d M Y" }}</td>
-          <td>{{ category.updated_at|date:"d M Y" }}</td>
-          <td>
-            <a href="{%url 'edit_category' category.id %}" class="text-primary mr-3" title="Edit"
-              ><i class="fa-regular fa-pen-to-square"></i
-            ></a>
-            <a href="{%url 'delete_category' category.id%}" class="text-danger" title="Delete"
-              ><i class="fa-regular fa-trash-can"></i
-            ></a>
-          </td>
-        </tr>
-        {% empty %}
-        <tr>
-          <td colspan="5" class="text-center">No categories found.</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-      {%endif%}
+    {% if perms.blogs.view_category %}
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+      <h2 class="mb-0">ALL CATEGORIES</h2>
+      <a href="{% url 'add_category' %}" class="btn btn-dark btn-sm text-white px-3 py-2">
+        Add New
+      </a>
+    </div>
+    <div class="table-responsive bg-white border rounded">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Category</th>
+            <th scope="col">Created</th>
+            <th scope="col">Updated</th>
+            <th scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for category in categories %}
+          <tr>
+            <th scope="row">{{ forloop.counter }}</th>
+            <td>{{ category.category_name }}</td>
+            <td style="white-space: nowrap;">{{ category.created_at|date:"d M Y" }}</td>
+            <td style="white-space: nowrap;">{{ category.updated_at|date:"d M Y" }}</td>
+            <td style="white-space: nowrap;">
+              <a href="{% url 'edit_category' category.id %}" class="text-primary mr-3" title="Edit"
+                ><i class="fa-regular fa-pen-to-square"></i
+              ></a>
+              <a href="{% url 'delete_category' category.id %}" class="text-danger" title="Delete"
+                ><i class="fa-regular fa-trash-can"></i
+              ></a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="text-center py-4">No categories found.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
   </div>
 </div>
-{%endblock%}
+{% endblock %}

@@ -1,11 +1,12 @@
-{%extends 'base.html' %} {%block content%}
+{% extends 'base.html' %}
+{% block content %}
 
 <!-- Category Heading -->
 <div class="text-center my-4">
   <h3 class="section-heading text-uppercase">
     Category - {{ category.category_name }}
   </h3>
-  <p class="text-muted">Explore articles in this category</p>
+  <p class="text-muted mb-0">Explore articles in this category</p>
 </div>
 
 <!-- Category Posts -->
@@ -13,22 +14,25 @@
   {% for post in posts %}
   <div class="col-md-6 mb-4">
     <div class="card post-card h-100">
-      <div class="card-body">
+      {% if post.featured_img %}
+      <a href="{% url 'blog' post.slug %}">
         <img
           src="{{ post.featured_img.url }}"
           alt="{{ post.title }}"
-          class="img-fluid"
-          style="width: 100%; height: 250px; object-fit: cover"
+          class="card-img-top"
         />
-        <a href="{% url 'blog' post.slug %}" class="text-white font-weight-bold"
-          ><h3 class="display-5">{{post.title}}</h3>
+      </a>
+      {% endif %}
+      <div class="card-body">
+        <a href="{% url 'blog' post.slug %}">
+          <h3>{{ post.title }}</h3>
         </a>
 
-        <small class="text-muted">
-          {{ post.created_at|timesince }} ago | {{ post.author }}
+        <small class="text-muted mb-2">
+          {{ post.created_at|timesince }} ago &middot; {{ post.author }}
         </small>
 
-        <p class="card-text mt-2">
+        <p class="card-text mb-0">
           {{ post.short_description|truncatewords:20 }}
         </p>
       </div>
@@ -42,4 +46,4 @@
   {% endfor %}
 </div>
 
-{%endblock%}
+{% endblock %}
