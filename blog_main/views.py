@@ -19,10 +19,10 @@ def register(request):
         if users:
             print("User Exists")
         if form.is_valid():
-            user=form.save() 
-            editor_group = Group.objects.get(name='Editor')
+            user=form.save()
+            editor_group, _ = Group.objects.get_or_create(name='Editor')
             user.groups.add(editor_group)
-            return redirect('login') 
+            return redirect('login')
         else:
             print(form.errors)
     else:
