@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: django-blog
+    runtime: python
+    buildCommand: bash build.sh
+    startCommand: gunicorn blog_main.wsgi:application
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: PYTHON_VERSION
+        value: "3.13.0"

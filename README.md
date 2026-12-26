@@ -102,6 +102,22 @@ static/
 
 Django's static file handling is configured using `STATIC_URL`, `STATICFILES_DIRS`, and `STATIC_ROOT`.
 
+## Neon Postgres and Render
+
+Set `DATABASE_URL` to the Neon pooled connection string and
+`DATABASE_URL_UNPOOLED` to the direct connection string. Django migrations
+use the direct URL automatically when available.
+
+For Render, create a Python Web Service from this repository. The included
+`render.yaml`, `build.sh`, and `Procfile` configure the build and start
+commands. Add `DATABASE_URL`, `DATABASE_URL_UNPOOLED`,
+`DJANGO_SECRET_KEY`, and `DJANGO_ALLOWED_HOSTS` in the Render environment.
+Do not commit `.env.local` or Neon credentials.
+
+The current claimable Neon project expires unless it is claimed. Run
+`neon claim accept dry-silence-94615047` locally and complete Neon sign-in in
+the browser.
+
 ## Learning Goals
 
 This project helped me understand:
