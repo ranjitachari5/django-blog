@@ -31,14 +31,26 @@ SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "django-insecure-local-development-o
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv("DJANGO_DEBUG", "False").lower() in {"1", "true", "yes"}
-ALLOWED_HOSTS = [
+
+allowed_hosts = [
     host.strip()
-    for host in os.getenv(
-        "DJANGO_ALLOWED_HOSTS",
-        "localhost,127.0.0.1"
-    ).split(",")
+    for host in os.getenv("DJANGO_ALLOWED_HOSTS", "").split(",")
     if host.strip()
 ]
+allowed_hosts.extend(
+    host
+    for host in (
+        "localhost",
+        "127.0.0.1",
+        ".onrender.com",
+        os.getenv("RENDER_EXTERNAL_HOSTNAME"),
+    )
+    if host
+)
+ALLOWED_HOSTS = list(dict.fromkeys(allowed_hosts))
+
+if os.getenv("RENDER"):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
