@@ -31,10 +31,12 @@ SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "django-insecure-local-development-o
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv("DJANGO_DEBUG", "False").lower() in {"1", "true", "yes"}
-
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.getenv("DJANGO_ALLOWED_HOSTS", "*").split(",")
+    for host in os.getenv(
+        "DJANGO_ALLOWED_HOSTS",
+        "localhost,127.0.0.1"
+    ).split(",")
     if host.strip()
 ]
 
@@ -76,7 +78,7 @@ ROOT_URLCONF = 'blog_main.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': ['templates'],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -98,6 +100,10 @@ SESSION_COOKIE_NAME = "blog_sessionid"
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 database_url = os.getenv("DATABASE_URL")
+
+if not database_url and not DEBUG:
+    raise ValueError("DATABASE_URL must be configured in production")
+
 if "migrate" in sys.argv and os.getenv("DATABASE_URL_UNPOOLED"):
     database_url = os.getenv("DATABASE_URL_UNPOOLED")
 
