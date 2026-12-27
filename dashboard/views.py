@@ -5,6 +5,7 @@ from .forms import AddUserForm, BlogForm, CategoryForm, UserForm
 from blogs.models import Blog, Category
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 # Create your views here.
 @login_required(login_url='login')
 def dashboard(request):
@@ -16,12 +17,17 @@ def dashboard(request):
     }
     return render(request,'dashboards/dashboard.html',context)
 
+@login_required(login_url='login')
 def categories(request):
+    if not request.user.is_superuser:
+        raise PermissionDenied
     return render(request,'dashboards/categories.html')
 
 
 @login_required(login_url='login')
 def add_category(request):
+    if not request.user.is_superuser:
+        raise PermissionDenied
     form=CategoryForm()
     if(request.method=="POST"):
         form=CategoryForm(request.POST)
@@ -36,6 +42,8 @@ def add_category(request):
 
 @login_required(login_url='login')
 def edit_category(request,pk):
+    if not request.user.is_superuser:
+        raise PermissionDenied
     category=get_object_or_404(Category,pk=pk)
     if request.method=='POST':
 
@@ -53,6 +61,8 @@ def edit_category(request,pk):
 
 @login_required(login_url='login')
 def delete_category(request,pk):
+    if not request.user.is_superuser:
+        raise PermissionDenied
     category=get_object_or_404(Category,pk=pk)
     category.delete()
     return redirect('categories')
@@ -70,13 +80,27 @@ def posts(request):
 
 @login_required(login_url='login')
 def delete_post(request,pk):
+    if not (
+        request.user.is_superuser
+        or request.user.has_perm('blogs.delete_blog')
+    ):
+        raise PermissionDenied
     blog=get_object_or_404(Blog,pk=pk)
+    if not request.user.is_superuser and blog.author != request.user:
+        raise PermissionDenied
     blog.delete()
     return redirect('posts')
 
 @login_required(login_url='login')
 def edit_post(request,pk):
+    if not (
+        request.user.is_superuser
+        or request.user.has_perm('blogs.change_blog')
+    ):
+        raise PermissionDenied
     blog=get_object_or_404(Blog,pk=pk)
+    if not request.user.is_superuser and blog.author != request.user:
+        raise PermissionDenied
     if request.method=='POST':
         form=BlogForm(request.POST,request.FILES,                                               instance=blog)
         if form.is_valid():
@@ -92,7 +116,8 @@ def edit_post(request,pk):
 
 @login_required(login_url='login')
 def add_post(request):
-    
+    if not (request.user.is_superuser or request.user.has_perm('blogs.add_blog')):
+        raise PermissionDenied
     if request.method=='POST':
         form=BlogForm(request.POST,request.FILES)
         if form.is_valid():

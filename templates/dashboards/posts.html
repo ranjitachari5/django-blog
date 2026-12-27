@@ -39,6 +39,7 @@
               {% endif %}
             </td>
             <td style="white-space: nowrap;">
+              {% if user.is_superuser or perms.blogs.change_blog or perms.blogs.delete_blog %}
               <a
                 href="{% url 'edit_post' post.id %}"
                 class="text-primary mr-3"
@@ -51,6 +52,7 @@
                 title="Delete"
                 ><i class="fa-regular fa-trash-can"></i
               ></a>
+              {% endif %}
             </td>
           </tr>
           {% empty %}

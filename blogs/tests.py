@@ -18,5 +18,9 @@ class RegistrationTests(TestCase):
 
         self.assertRedirects(response, reverse("login"))
         user = User.objects.get(username="neweditor")
+        self.assertTrue(user.is_staff)
         self.assertTrue(user.groups.filter(name="Editor").exists())
         self.assertTrue(Group.objects.filter(name="Editor").exists())
+        self.assertTrue(user.has_perm("blogs.add_blog"))
+        self.assertTrue(user.has_perm("blogs.change_blog"))
+        self.assertTrue(user.has_perm("blogs.delete_blog"))

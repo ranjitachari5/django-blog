@@ -12,12 +12,12 @@
        class="nav-link text-dark {% if 'users' in request.path %}bg-warning font-weight-bold{% endif %}">Users</a>
     {% endif %}
 
-    {% if perms.blogs.change_category %}
+    {% if user.is_superuser %}
     <a href="{% url 'categories' %}"
        class="nav-link text-dark {% if 'categories' in request.path %}bg-warning font-weight-bold{% endif %}">Categories</a>
     {% endif %}
 
-    {% if perms.blogs.view_blog %}
+    {% if perms.blogs.add_blog or perms.blogs.view_blog or user.is_superuser %}
     <a href="{% url 'posts' %}"
        class="nav-link text-dark {% if 'posts' in request.path %}bg-warning font-weight-bold{% endif %}">Posts</a>
     {% endif %}
