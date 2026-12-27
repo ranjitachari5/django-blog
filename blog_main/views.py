@@ -1,8 +1,7 @@
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
-from blogs.forms import RegistrationForm
+from blogs.forms import LoginForm, RegistrationForm
 from blogs.models import Blog, Category
-from django.contrib.auth.forms import AuthenticationForm
 from django.contrib import auth
 from django.contrib.auth.models import Group, Permission, User
 def home(request):
@@ -43,7 +42,7 @@ def register(request):
     return render(request,'register.html',context)
 def login(request):
     if request.method == 'POST':
-        form = AuthenticationForm(request, data=request.POST)
+        form = LoginForm(request, data=request.POST)
         if form.is_valid():
             user = form.get_user()
             editor_group = Group.objects.filter(name='Editor').first()
@@ -60,7 +59,7 @@ def login(request):
             auth.login(request, user)
             return redirect('home')
     else:
-        form = AuthenticationForm()
+        form = LoginForm()
 
     return render(request, 'login.html', {"form": form})
 def logout(request):
