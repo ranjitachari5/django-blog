@@ -1,12 +1,15 @@
+from django.conf import settings
 from django.contrib import messages
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.urls import reverse
 from django.core.exceptions import PermissionDenied
+from django.views.static import serve
 
 from blogs.forms import CommentForm
-from .models import Blog, Category, Comment
+from .models import Blog, Category, Comment, StoredMedia
 # Create your views here.
 def posts_by_category(request,category_id):
     posts=Blog.objects.filter(category_id=category_id,status="Published")
@@ -62,3 +65,13 @@ def delete_comment(request, pk):
 def search(request):
     
     return render(request,'search.html')
+
+
+def serve_media(request, path):
+    normalized = path.lstrip("/")
+    media_obj = StoredMedia.objects.filter(name=normalized).first()
+    if media_obj is not None:
+        response = HttpResponse(bytes(media_obj.data), content_type=media_obj.content_type)
+        response["Cache-Control"] = "public, max-age=86400"
+        return response
+    return serve(request, normalized, document_root=settings.MEDIA_ROOT)

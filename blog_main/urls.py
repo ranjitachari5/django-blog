@@ -15,8 +15,8 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import include, path
-from django.conf.urls.static import static 
+from django.urls import include, path, re_path
+from django.conf.urls.static import static
 from . import settings
 from . import views
 from blogs import views as BlogView
@@ -35,4 +35,5 @@ urlpatterns = [
     path('logout/',views.logout,name='logout'),
     #dashboard
     path('dashboard/',include('dashboard.urls')),
+    re_path(r'^media/(?P<path>.*)$', BlogView.serve_media),
 ]+static(settings.MEDIA_URL,document_root=settings.MEDIA_ROOT)

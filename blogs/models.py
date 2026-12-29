@@ -51,3 +51,14 @@ class Comment(models.Model):
     updated_at=models.DateField(auto_now=True)
     def __str__(self):
         return self.comment
+
+
+class StoredMedia(models.Model):
+    name = models.CharField(max_length=500, unique=True)
+    content_type = models.CharField(max_length=100, default='application/octet-stream')
+    data = models.BinaryField()
+    size = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name

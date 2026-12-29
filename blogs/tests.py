@@ -1,6 +1,9 @@
 from django.contrib.auth.models import Group, User
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
+
+from blogs.models import Blog, Category, StoredMedia
 
 
 class RegistrationTests(TestCase):
@@ -69,3 +72,49 @@ class LoginTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Please enter a correct")
+
+
+class DatabaseStorageTests(TestCase):
+    def test_uploaded_post_image_is_stored_and_served_from_db(self):
+        self.client.post(
+            reverse("register"),
+            {
+                "username": "imgauthor",
+                "email": "imgauthor@example.com",
+                "password1": "imgauthor123",
+                "password2": "imgauthor123",
+                "terms": "on",
+            },
+        )
+        self.client.post(
+            reverse("login"),
+            {"username": "imgauthor", "password": "imgauthor123"},
+        )
+        category = Category.objects.create(category_name="Tech")
+        png_bytes = (
+            b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
+            b"\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc\xf8\xcf\xc0"
+            b"\x00\x00\x03\x01\x01\x00\xc9\xfe\x92\xef\x00\x00\x00\x00IEND\xaeB`\x82"
+        )
+        img = SimpleUploadedFile("db_cover.png", png_bytes, content_type="image/png")
+
+        response = self.client.post(
+            reverse("add_post"),
+            {
+                "title": "DB Image Post",
+                "category": category.id,
+                "featured_img": img,
+                "short_description": "Testing DB image storage.",
+                "blog_body": "Image should be served from StoredMedia.",
+                "status": "Published",
+            },
+        )
+        self.assertRedirects(response, reverse("posts"))
+
+        post = Blog.objects.get(title="DB Image Post")
+        self.assertTrue(StoredMedia.objects.filter(name=post.featured_img.name).exists())
+
+        media_response = self.client.get(post.featured_img.url)
+        self.assertEqual(media_response.status_code, 200)
+        self.assertEqual(media_response["Content-Type"], "image/png")
+        self.assertEqual(media_response.content, png_bytes)
